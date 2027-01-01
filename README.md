@@ -21,6 +21,16 @@ It is built on the protocol that [Visor](https://github.com/macedonga/visor) rev
 > Meta AI app does, which may be against Meta's terms of use. Setting it up makes your Mac the **owner** of the
 > glasses, and the Meta AI app on your phone loses them until you set them up there again. Use it at your own risk.
 
+## Download Glasses Videos
+
+This fork adds **Glasses Videos**, a small app that empties the glasses by itself:
+**[download the disk image](https://github.com/mixartemev/rayban-meta-mac/releases)**, or
+[build it from source](#glasses-videos). The app is not signed with a paid Apple developer account, so macOS stops it
+the first time: open it once, then go to **System Settings > Privacy & Security** and click **Open Anyway**.
+
+The changes are offered to the [original project](https://github.com/yass-dev/rayban-meta-mac) as pull requests
+[#4](https://github.com/yass-dev/rayban-meta-mac/pull/4) and [#5](https://github.com/yass-dev/rayban-meta-mac/pull/5).
+
 ## What you get
 
 **Glasses.app** is a menu bar app with a glasses icon and no Dock icon. It opens a page in your browser
@@ -205,7 +215,7 @@ uses that setup.
 
 ```sh
 xcode-select --install        # only if the command line tools are missing
-git clone https://github.com/yass-dev/rayban-meta-mac.git
+git clone https://github.com/mixartemev/rayban-meta-mac.git
 cd rayban-meta-mac
 ./make-video-app.sh           # builds for this Mac and installs into ~/Applications
 ./make-video-app.sh --dmg     # or: a disk image for Apple silicon and Intel, in dist/
