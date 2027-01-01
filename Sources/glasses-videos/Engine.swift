@@ -9,6 +9,7 @@ enum Phase: Equatable {
     case cleaning
     case finishing
     case done
+    case needsSetup
     case needsOwner
     case takingOwner
     case needsLogin(String)
@@ -127,6 +128,7 @@ final class Engine: ObservableObject {
         if error is CancellationError || Task.isCancelled { phase = .stopped; return }
         switch error as? Problem {
         case .notOwner: phase = .needsOwner; notify(.attention, L("One click needed"), L("The glasses belong to another device. Give them back to this Mac in the app's window."))
+        case .notSetUp: phase = .needsSetup
         case .loginNeeded(let why): phase = .needsLogin(why); notify(.attention, L("Meta login needed"), why)
         case .bluetoothOff: failed(L("Bluetooth is off on this Mac. Turn it on and click Try again."))
         case .bluetoothDenied: failed(L("This app may not use Bluetooth. Allow it in System Settings → Privacy & Security → Bluetooth."))

@@ -1,0 +1,16 @@
+Glasses Videos is not signed with a paid Apple developer account, so macOS stops it the first time.
+
+1. Drag Glasses Videos into Applications and open it. macOS says it could not verify it: click Done, not Move to Trash.
+2. Open System Settings > Privacy & Security and scroll down to Security.
+3. Next to the line about Glasses Videos, click Open Anyway and confirm.
+
+Then allow Bluetooth and the local network when macOS asks: the app needs both to reach the glasses.
+
+
+У приложения нет платной подписи разработчика Apple, поэтому в первый раз macOS его остановит.
+
+1. Перетащите Glasses Videos в «Программы» и откройте. macOS скажет, что не может его проверить: нажмите «Готово», а не «Переместить в Корзину».
+2. Откройте «Системные настройки» > «Конфиденциальность и безопасность» и прокрутите до раздела «Безопасность».
+3. Рядом со строкой про Glasses Videos нажмите «Всё равно открыть» и подтвердите.
+
+Потом разрешите Bluetooth и локальную сеть, когда macOS спросит: без них приложение не достанет до очков.

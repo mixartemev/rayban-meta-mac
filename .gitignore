@@ -18,3 +18,5 @@ glasses.json
 *.log
 
 .vscode/
+# make-video-app.sh --dmg
+dist/

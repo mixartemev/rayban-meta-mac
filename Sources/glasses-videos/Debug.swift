@@ -124,7 +124,13 @@ enum SelfTest {
         (g, e, _) = await scene("11. empty glasses", count: 0)
         check(e.phase == .done && e.left == 0 && g.rounds == 0, "done at once")
 
-        print("12. stopping while searching")
+        (g, e, notes) = await scene("12. a Mac that was never set up") { $0.connects = [.notSetUp] }
+        check(e.phase == .needsSetup && g.rounds == 0 && notes.isEmpty, "offers the setup, touches nothing")
+        e.takeOwnership()
+        await e.wait()
+        check(e.phase == .done && files(e) == 3, "after the setup it copies")
+
+        print("13. stopping while searching")
         let lost = FakeGlasses(); lost.connects = Array(repeating: .notFound, count: 100_000)
         let e2 = Engine(glasses: lost, folder: FileManager.default.temporaryDirectory, defaults: UserDefaults(suiteName: "glasses-test-x")!, pause: 0.01, backOnline: { true }, findPhones: { ["iPhone"] }) { _, _, _ in }
         e2.start()
@@ -133,7 +139,7 @@ enum SelfTest {
         await e2.stopAndWait()
         check(e2.phase == .stopped && !e2.busy, "stops")
 
-        print("13. words from the Bluetooth layer")
+        print("14. words from the Bluetooth layer")
         check(RealGlasses.problem(from: "LE connect failed: Peer removed pairing information", linked: false) == .bondLost, "forgotten Mac")
         check(RealGlasses.problem(from: "Bluetooth is off", linked: false) == .bluetoothOff, "Bluetooth off")
         check(RealGlasses.problem(from: "timed out waiting for LE connection", linked: false) == .notFound, "no answer")
@@ -157,6 +163,7 @@ enum Pictures {
         shot(dir, "3-forgot") { $0.pose(.searching, slow: true, bondLost: true) }
         shot(dir, "4-copying", dark: true) { $0.pose(.copying, step: L("Copying…"), clips: clips, states: [h[0]: .copied, h[1]: .copying(0.43), h[2]: .onGlasses, h[3]: .onGlasses, h[4]: .onGlasses], done: 313_000_000, total: 2_015_000_000, rate: 7_400_000, offline: true) }
         shot(dir, "5-done") { $0.pose(.done, clips: clips, states: Dictionary(uniqueKeysWithValues: h.map { ($0, .gone) }), copied: 5, copiedBytes: 2_015_000_000, left: 0) }
+        shot(dir, "0-setup") { $0.pose(.needsSetup) }
         shot(dir, "6-owner") { $0.pose(.needsOwner) }
         shot(dir, "7-failed") { $0.pose(.failed(L("The Mac is short of space: %@ needed, plus 1 GB to spare. Everything is still on the glasses.", sizeText(2_015_000_000)))) }
     }

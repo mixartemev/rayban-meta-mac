@@ -93,6 +93,12 @@ func menu() -> NSMenu {
 
 #if DEBUG
 if CommandLine.arguments.contains("--selftest") { Task { @MainActor in await SelfTest.run() }; RunLoop.main.run() }
+if let i = CommandLine.arguments.firstIndex(of: "--tokens-from") {
+    // Says only whether the tokens in an APK are the saved ones, never what they are.
+    let found = try? AppTokens.read(apk: URL(fileURLWithPath: CommandLine.arguments[i + 1])), saved = Store().tokens()
+    print("found \(found != nil), same as the saved ones: hw \(found?.hw == saved?.hw), ar \(found?.ar == saved?.ar)")
+    exit(0)
+}
 if let i = CommandLine.arguments.firstIndex(of: "--pictures") { MainActor.assumeIsolated { Pictures.draw(into: URL(fileURLWithPath: CommandLine.arguments[i + 1])) }; exit(0) }
 #endif
 

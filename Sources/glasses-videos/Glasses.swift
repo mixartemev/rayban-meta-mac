@@ -25,6 +25,8 @@ enum Problem: Error, Equatable {
     case notFound
     case bondLost
     case notOwner
+    /// This Mac has never owned glasses.
+    case notSetUp
     case bluetoothOff
     case bluetoothDenied
     case loginNeeded(String)
@@ -150,7 +152,7 @@ final class RealGlasses: Glasses {
     }
 
     func connect(onLinked: @escaping () -> Void) async throws -> Listing {
-        guard let key = try? store.ownerKey() else { throw Problem.notOwner }
+        guard store.bundle() != nil, let key = try? store.ownerKey() else { throw Problem.notSetUp }
         let s = try await open(key: key, onLinked: onLinked)
         do {
             let list = try await s.listCaptures().filter(\.isMedia)
@@ -229,7 +231,16 @@ final class RealGlasses: Glasses {
     // MARK: ownership
 
     func takeOwnership(step: @escaping (String) -> Void) async throws {
-        guard let tokens = store.tokens() else { throw Problem.other(L("tokens.json is missing. Run the project's setup first.")) }
+        let tokens: MetaAppTokens
+        if let saved = store.tokens() { tokens = saved } else {
+            step(L("Downloading what the Meta login needs (70 MB, only once)…"))
+            do { tokens = try await AppTokens.fetch() } catch {
+                try Task.checkCancellation()
+                Log.write("fetching the app tokens failed: \(error)")
+                throw error is URLError ? Problem.noInternet : error
+            }
+            try store.saveTokens(tokens)
+        }
         guard let login = store.frla() else { throw Problem.loginNeeded(L("This Mac has no Meta login yet.")) }
         let key = try store.ownerKeyOrNew()
         step(L("Checking the Meta login…"))

@@ -197,8 +197,19 @@ ends. Don't switch networks while it runs.
 
 ### Glasses Videos
 
-One window for one job. Once the setup is done, build it with `./make-video-app.sh` and open **Glasses Videos** from
-your Applications folder in your home folder.
+One window for one job. It does its own setup the first time, without the Android tools: click **Set Up**, log in to
+Meta in the window that opens, and put the glasses in pairing mode when it asks. If you already ran `setup.sh`, it
+uses that setup.
+
+**Build it from source.** You need macOS 13 or later and Apple's command line tools; Xcode is not needed.
+
+```sh
+xcode-select --install        # only if the command line tools are missing
+git clone https://github.com/yass-dev/rayban-meta-mac.git
+cd rayban-meta-mac
+./make-video-app.sh           # builds for this Mac and installs into ~/Applications
+./make-video-app.sh --dmg     # or: a disk image for Apple silicon and Intel, in dist/
+```
 
 <img src="docs/screenshots/glasses-videos.png" width="360" alt="Glasses Videos copying five videos, with progress, speed and time left">
 
@@ -207,7 +218,8 @@ your Applications folder in your home folder.
 - **Delete from the glasses after copying** is off until you tick it. It then deletes only files whose copy has the
   exact size and opens.
 - If the glasses forgot the Mac, or another device took them, it says so and what to do.
-- It speaks English and Russian, after the language of the Mac.
+- It speaks English and Russian, after the language of the Mac. To add a language, copy
+  `glasses-videos-strings/ru.lproj` and translate the right-hand side.
 
 From the terminal:
 

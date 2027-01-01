@@ -68,8 +68,9 @@ struct MainView: View {
         case .cleaning: return L("Checking the copies and clearing the glasses")
         case .finishing: return L("Almost done")
         case .done: return engine.copiedCount == 0 ? L("No new videos") : L("Done! Copied: %d", engine.copiedCount)
+        case .needsSetup: return L("Link your glasses to this Mac")
         case .needsOwner: return L("The glasses belong to another device")
-        case .takingOwner: return L("Giving the glasses back to this Mac")
+        case .takingOwner: return L("Linking the glasses to this Mac")
         case .needsLogin: return L("Meta login needed")
         case .failed: return L("It did not work")
         case .stopped: return L("Stopped")
@@ -89,6 +90,7 @@ struct MainView: View {
             if let n = engine.left { parts.append(n == 0 ? L("the glasses are empty") : L("left on the glasses: %d", n)) }
             return parts.joined(separator: ", ")
         case .needsOwner: return L("Most likely the Meta AI app on a phone took them. Once they are back on this Mac, they stop working in Meta AI until you add them there again. The videos on the glasses stay as they are.")
+        case .needsSetup: return L("This is needed once. You log in to Meta, and this Mac becomes the owner of the glasses. They stop working in the Meta AI app on your phone until you add them there again. The videos on the glasses stay as they are.")
         case .needsLogin(let why): return why + " " + L("A login window opens. Only Meta sees your password.")
         case .failed(let text): return text
         case .stopped: return L("What was not copied is still on the glasses.")
@@ -100,7 +102,7 @@ struct MainView: View {
         switch engine.phase {
         case .done: return "checkmark"
         case .failed: return "exclamationmark.triangle"
-        case .needsOwner, .takingOwner: return "link"
+        case .needsSetup, .needsOwner, .takingOwner: return "link"
         case .needsLogin: return "person.crop.circle"
         case .copying: return "arrow.down"
         case .cleaning: return "sparkles"
@@ -139,6 +141,7 @@ struct MainView: View {
                 Button(L("Try Again")) { engine.start() }.buttonStyle(.borderedProminent).disabled(engine.busy)
                 Button(L("Log")) { open(Log.file) }
             }.controlSize(.large)
+        case .needsSetup: Button(L("Set Up")) { engine.takeOwnership() }.buttonStyle(.borderedProminent).controlSize(.large).disabled(engine.busy)
         case .needsOwner: Button(L("Give the glasses back to this Mac")) { engine.takeOwnership() }.buttonStyle(.borderedProminent).controlSize(.large).disabled(engine.busy)
         case .needsLogin: Button(L("Log in to Meta")) { login() }.buttonStyle(.borderedProminent).controlSize(.large).disabled(engine.busy)
         default: EmptyView()
