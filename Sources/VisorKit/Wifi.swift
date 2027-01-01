@@ -46,12 +46,28 @@ public struct SoftApInfo: CustomStringConvertible {
     }
 }
 
+/// The radio of the glasses' own network. Field values as in the Meta AI app: band 1 is 2.4 GHz and 2 is 5 GHz;
+/// width 1 is 20 MHz, 2 is 40 MHz, 3 is 80 MHz.
+public enum SoftApRadio: String, CaseIterable {
+    /// 5 GHz at 80 MHz. Known to hang the glasses' Wi-Fi during a live stream, not seen in file copying.
+    case fast = "5 GHz, 80 MHz"
+    case medium = "5 GHz, 40 MHz"
+    /// 2.4 GHz at 20 MHz: slow, and works everywhere.
+    case slow = "2.4 GHz, 20 MHz"
+
+    var band: UInt64 { self == .slow ? 1 : 2 }
+    /// 36 to 48 carry no radar duty, so the network may start at once.
+    var channel: UInt64 { self == .slow ? 6 : 36 }
+    var width: UInt64 { switch self { case .fast: return 3; case .medium: return 2; case .slow: return 1 } }
+    public var next: SoftApRadio { self == .fast ? .medium : .slow }
+}
+
 extension GlassesSession {
-    /// CreateSoftApNetwork: the glasses host a 2.4 GHz network on channel 6 at 20 MHz, and answer with where to find it.
-    public func createSoftAp(ssid: String, password: String, country: String, timeout: TimeInterval = 45) async throws -> SoftApInfo {
+    /// CreateSoftApNetwork: the glasses host a network on the given radio, and answer with where to find it.
+    public func createSoftAp(ssid: String, password: String, country: String, radio: SoftApRadio = .slow, timeout: TimeInterval = 45) async throws -> SoftApInfo {
         let credentials = Wire.fieldString(1, ssid) + Wire.fieldString(2, password)
-        let payload = Wire.fieldVarintOmitZero(3, 1) + Wire.fieldVarintOmitZero(4, 6) + Wire.fieldString(6, country)
-            + Wire.fieldBytes(7, LinkUuid.random()) + Wire.fieldBytes(8, credentials) + Wire.fieldVarintOmitZero(9, 1)
+        let payload = Wire.fieldVarintOmitZero(3, radio.band) + Wire.fieldVarintOmitZero(4, radio.channel) + Wire.fieldString(6, country)
+            + Wire.fieldBytes(7, LinkUuid.random()) + Wire.fieldBytes(8, credentials) + Wire.fieldVarintOmitZero(9, radio.width)
         let answer = try await request(service: ServiceIds.atcLinkManager, type: AtcMsg.createSoftAp, payload: payload, expect: [AtcMsg.softApInfo], timeout: timeout)
         return SoftApInfo.parse(answer.payload, ssid: ssid, password: password)
     }

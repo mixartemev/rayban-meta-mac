@@ -6,6 +6,7 @@ public final class MediaImport {
     public struct Options {
         public var output: URL
         public var country = "FR"
+        public var radio = SoftApRadio.slow
         public var deleteAfter = false
         public var keepLogs = false
         public var idleSeconds: TimeInterval = 15
@@ -49,6 +50,9 @@ public final class MediaImport {
         let wanted = captures.filter { !$0.wanted.isEmpty }
         guard !wanted.isEmpty else { log("Nothing to import"); return }
         awaited = Set(wanted.flatMap { $0.wanted.map(\.id) })
+        // A network left half up by an earlier try makes the glasses refuse a new one (0xc004): close it first.
+        try await bluetooth.destroySoftAp()
+        try await Task.sleep(nanoseconds: 3_000_000_000)
         log("Asking the glasses for \(wanted.count) captures (\(awaited.count) files)")
         for capture in wanted {
             // An asset already delivered is skipped by the capture request; asked for on its own, it comes too.
@@ -61,8 +65,8 @@ public final class MediaImport {
         let ssid = "Visor-Mac-" + Random.bytes(2).hex
         let alphabet = Array("abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789")
         let password = String(Random.bytes(16).map { alphabet[Int($0) % alphabet.count] })
-        log("Asking the glasses to host Wi-Fi network \(ssid)")
-        let info = try await bluetooth.createSoftAp(ssid: ssid, password: password, country: options.country)
+        log("Asking the glasses to host Wi-Fi network \(ssid) (\(options.radio.rawValue))")
+        let info = try await bluetooth.createSoftAp(ssid: ssid, password: password, country: options.country, radio: options.radio, timeout: options.radio == .slow ? 45 : 25)
         guard info.ok, let address = info.address else {
             throw WifiError("the glasses did not bring their network up: \(info)")
         }
@@ -76,7 +80,7 @@ public final class MediaImport {
             if let home, home != info.ssid { MacWifi.rejoin(iface, ssid: home, log: log) }
             onOffline(false)
         }
-        try MacWifi.join(iface, ssid: info.ssid, password: info.password, peer: address, log: log)
+        try MacWifi.join(iface, ssid: info.ssid, password: info.password, peer: address, timeout: options.radio == .slow ? 75 : 35, log: log)
 
         let transport = TcpTransport(host: address, port: info.port)
         let wifi = GlassesSession(transport: transport, ownerKey: ownerKey)

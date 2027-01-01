@@ -61,9 +61,10 @@ func usage() {
 
       status                       connect as owner: build, serial, model
       list                         the captures on the glasses
-      import [--all | --handle H] [--out DIR] [--keep-logs] [--country CC]
+      import [--all | --handle H] [--out DIR] [--keep-logs] [--country CC] [--radio fast|medium|slow]
                                    fetch new captures (or all) over the glasses' Wi-Fi into DIR
                                    (default: the app's export folder, else ~/Pictures/Ray-Ban Meta)
+                                   --radio: 5 GHz at 80 or 40 MHz, or 2.4 GHz (default)
       delete --handle H            delete one capture from the glasses
       check-login                  check the stored Meta login with Meta
       export-dir                   print the folder imports go to
@@ -281,6 +282,10 @@ func cmdImport() async throws {
     var options = MediaImport.Options(output: out)
     options.country = args.flags["country"] ?? "FR"
     options.keepLogs = args.has("keep-logs")
+    if let name = args.flags["radio"] {
+        guard let radio = ["fast": SoftApRadio.fast, "medium": .medium, "slow": .slow][name] else { fail("--radio takes fast, medium or slow") }
+        options.radio = radio
+    }
     let job = MediaImport(bluetooth: s, ownerKey: key, captures: chosen, options: options, log: say)
     try await job.run()
     say("Done: \(job.saved.count) of \(chosen.count) captures saved in \(out.path)")
