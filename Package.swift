@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .executable(name: "visor-mac", targets: ["visor-mac"]),
         .executable(name: "visor-web", targets: ["visor-web"]),
+        .executable(name: "glasses-videos", targets: ["glasses-videos"]),
         .library(name: "VisorKit", targets: ["VisorKit"]),
     ],
     targets: [
@@ -22,6 +23,11 @@ let package = Package(
             name: "visor-web",
             dependencies: ["VisorKit"],
             linkerSettings: [.linkedFramework("AppKit"), .linkedFramework("AVFoundation")]
+        ),
+        .executableTarget(
+            name: "glasses-videos",
+            dependencies: ["VisorKit"],
+            linkerSettings: [.linkedFramework("AppKit"), .linkedFramework("AVFoundation"), .linkedFramework("IOBluetooth"), .linkedFramework("QuickLookThumbnailing")]
         ),
         .testTarget(name: "VisorKitTests", dependencies: ["VisorKit"]),
     ]

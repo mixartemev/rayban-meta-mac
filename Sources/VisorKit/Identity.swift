@@ -84,9 +84,12 @@ public final class IdentityFlow {
     }
 
     /// The change of owner: the two Meta receipts, installed on the glasses.
-    public func changeOwner(backend: PairingBackend, appPubkey: [UInt8], onStep: (String) -> Void) async throws -> Receipt {
+    public func changeOwner(backend: PairingBackend, appPubkey: [UInt8], onlySerial: String? = nil, onStep: (String) -> Void) async throws -> Receipt {
         onStep("identity")
         let identity = try await self.identity()
+        if let onlySerial, !onlySerial.isEmpty, identity.serial != onlySerial {
+            throw ProvisioningError("these are other glasses (serial \(identity.serial.prefix(4))…), not the ones this Mac knows")
+        }
         onStep("skip challenge")
         let nonce = try await skipChallenge()
         onStep("pair_request to Meta")

@@ -1,0 +1,4 @@
+"CFBundleName" = "Видео с очков";
+"CFBundleDisplayName" = "Видео с очков";
+"NSBluetoothAlwaysUsageDescription" = "Чтобы находить ваши очки и читать список видео на них.";
+"NSLocalNetworkUsageDescription" = "Чтобы забирать видео по Wi-Fi, который включают очки.";

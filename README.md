@@ -39,6 +39,9 @@ It is built on the protocol that [Visor](https://github.com/macedonga/visor) rev
   ones are left out or shown read-only.
 - **Account**: check the Meta login, pair again, and a live log.
 
+**Glasses Videos.app** is for emptying the glasses without thinking about it: open it, and it finds the glasses,
+copies what the Mac lacks, and checks the copies. See [Glasses Videos](#glasses-videos).
+
 **`visor-mac`** is the same feature set from the terminal: `status`, `list`, `import`, `delete`, and the rest.
 
 <table>
@@ -191,6 +194,20 @@ connection uses Bluetooth LE and can take up to a minute.
 **During an import the Mac has no internet.** Over Bluetooth, the Mac asks the glasses to open a Wi-Fi network of
 their own. The Mac joins it, receives the files at 7 to 8 MB/s, and goes back to your Wi-Fi when the transfer
 ends. Don't switch networks while it runs.
+
+### Glasses Videos
+
+One window for one job. Once the setup is done, build it with `./make-video-app.sh` and open **Glasses Videos** from
+your Applications folder in your home folder.
+
+<img src="docs/screenshots/glasses-videos.png" width="360" alt="Glasses Videos copying five videos, with progress, speed and time left">
+
+- It starts by itself, connects again after an interruption and fetches only what is still missing.
+- It asks the glasses for a 5 GHz network first, and falls back to 2.4 GHz if that breaks off.
+- **Delete from the glasses after copying** is off until you tick it. It then deletes only files whose copy has the
+  exact size and opens.
+- If the glasses forgot the Mac, or another device took them, it says so and what to do.
+- It speaks English and Russian, after the language of the Mac.
 
 From the terminal:
 

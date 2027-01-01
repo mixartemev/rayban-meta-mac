@@ -24,6 +24,9 @@ public final class Store {
         try? writePrivate(Data(id.uuidString.utf8), to: leIdFile)
     }
 
+    /// After the Bluetooth bond is gone the glasses come back under another identifier.
+    public func forgetLeIdentifier() { try? FileManager.default.removeItem(at: leIdFile) }
+
     public struct Bundle: Codable {
         public var serial: String
         public var userId: String
