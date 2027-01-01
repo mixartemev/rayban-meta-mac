@@ -28,8 +28,10 @@ This fork adds **Glasses Videos**, a small app that empties the glasses by itsel
 [build it from source](#glasses-videos). The app is not signed with a paid Apple developer account, so macOS stops it
 the first time: open it once, then go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
-The changes are offered to the [original project](https://github.com/yass-dev/rayban-meta-mac) as pull requests
-[#4](https://github.com/yass-dev/rayban-meta-mac/pull/4) and [#5](https://github.com/yass-dev/rayban-meta-mac/pull/5).
+Glasses Videos lives only in this fork. Glasses.app, described below, comes from the
+[original project](https://github.com/yass-dev/rayban-meta-mac) and does more: previews, the remote shutter and the
+settings of the glasses. The pairing fix is offered to the original project as
+[#4](https://github.com/yass-dev/rayban-meta-mac/pull/4).
 
 ## What you get
 
